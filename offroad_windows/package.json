@@ -1,0 +1,24 @@
+{
+  "name": "bez-dorozhye-3d",
+  "version": "5.1.0",
+  "description": "Бездорожье 3D — OFFROAD HD",
+  "main": "main.js",
+  "author": "Offroad Project",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "ru.offroad.bezdorozhye3d",
+    "productName": "Бездорожье 3D",
+    "files": ["main.js", "index.html", "package.json"],
+    "directories": { "output": "dist" },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true }
+  }
+}

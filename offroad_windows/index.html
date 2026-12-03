@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>БЕЗДОРОЖЬЕ 3D — Offroad HD V5</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101813;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f4f0e5}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.panel{background:#101a18c9;border:1px solid #ffffff28;backdrop-filter:blur(12px);border-radius:15px;padding:10px 14px;box-shadow:0 10px 30px #0005}.brand{font-weight:1000;letter-spacing:.16em;font-size:14px}.brand small{display:block;color:#e4b85c;font-size:9px;letter-spacing:.3em;margin-top:3px}.stats{display:flex;gap:15px}.stats span{font-size:9px;color:#aeb9ad;letter-spacing:.12em}.stats b{display:block;color:#f1c66b;font-size:18px;font-variant-numeric:tabular-nums}button{font:inherit;cursor:pointer}#garageBtn{pointer-events:auto;color:white;background:#182622;border:1px solid #ffffff38;border-radius:12px;padding:11px 14px;font-weight:800}.bottom{display:flex;justify-content:space-between;align-items:end}.help{font-size:11px;line-height:1.6;color:#e0dfd3}.touch{display:none;pointer-events:auto;gap:8px;align-items:end}.pad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:46px 46px;gap:5px}.pad button,.pedals button{background:#111b1bdc;border:1px solid #ffffff42;color:white;border-radius:13px;font-weight:900;touch-action:none;user-select:none}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}.pedals{display:flex;gap:6px}.pedals button{height:58px;width:58px;border-radius:50%;font-size:10px}
+#garage{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:18px;background:linear-gradient(130deg,#07100de8,#111d1bef)}#garage.hide{display:none}.modal{width:min(650px,100%);border:1px solid #ffffff30;border-radius:24px;background:linear-gradient(145deg,#26352b,#111a18);padding:24px;box-shadow:0 30px 90px #000b}h1{font-size:clamp(27px,7vw,46px);line-height:1;margin:0;letter-spacing:-.04em}.sub{color:#bac4b8;font-size:13px;margin:10px 0 20px}.cars{display:grid;grid-template-columns:1fr 1fr;gap:12px}.car{padding:0;text-align:left;overflow:hidden;border-radius:16px;border:1px solid #ffffff25;background:#1a2823;color:#fff}.car.sel{outline:2px solid #e3b85f}.art{height:125px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 100%,#65765b,#26352d 65%,#18221e)}.art img{width:100%;height:100%;object-fit:cover}.car b,.car small{display:block;padding:0 13px}.car b{padding-top:12px;font-size:18px}.car small{padding-bottom:13px;color:#b8c2b8;line-height:1.4}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.actions button{border:0;border-radius:12px;padding:13px 18px;font-weight:900;background:#33433a;color:#fff}.actions .go{background:#e1b75e;color:#1b211b}.note{font-size:11px;color:#9da99d;margin-top:14px;line-height:1.5}
+@media(max-width:700px){.touch{display:flex}.help{display:none}.stats{gap:8px;padding:8px}.stats b{font-size:14px}.brand{font-size:12px}#garageBtn{padding:9px}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="top">
+  <div class="panel brand">БЕЗДОРОЖЬЕ 3D<small>4×4 • OFFROAD HD V5</small></div>
+  <div class="panel stats">
+   <div><span>СКОРОСТЬ</span><b id="spd">0 км/ч</b></div>
+   <div><span>ПРОБЕГ</span><b id="km">0 м</b></div>
+   <div><span>ПОВРЕЖДЕНИЯ</span><b id="dmg">0%</b></div>
+  </div>
+  <button id="garageBtn">ГАРАЖ</button>
+ </div>
+ <div class="bottom">
+  <div class="panel help">W / ↑ — газ · S / ↓ — тормоз · A/D — руль · Пробел — ручник<br>Держи колёса на дороге. Камни отлетают при столкновении, грязь и вода влияют на машину. · Следы и брызги</div>
+  <div class="touch">
+   <div class="pad"><button class="up" data-k="ArrowUp">▲</button><button class="left" data-k="ArrowLeft">◀</button><button class="down" data-k="ArrowDown">▼</button><button class="right" data-k="ArrowRight">▶</button></div>
+   <div class="pedals"><button data-k="Space">РУЧНИК</button><button data-k="KeyW">ГАЗ</button></div>
+  </div>
+ </div>
+</div>
+<div id="garage"><div class="modal">
+ <h1>ВЫБЕРИ ВНЕДОРОЖНИК</h1><p class="sub">Offroad HD V5: детализированные внедорожники, HD-процедурные материалы, вращающиеся колёса и физика столкновений с камнями.</p>
+ <div class="cars">
+  <button class="car sel" data-car="uaz"><div class="art"><svg viewBox="0 0 260 130" width="90%" aria-label="УАЗ"><g transform="translate(25 18)"><rect x="35" y="36" width="145" height="57" rx="13" fill="#b69b54" stroke="#242c22" stroke-width="7"/><rect x="76" y="12" width="85" height="43" rx="8" fill="#b69b54" stroke="#242c22" stroke-width="6"/><rect x="85" y="19" width="31" height="25" fill="#8da5a0"/><rect x="122" y="19" width="31" height="25" fill="#8da5a0"/><rect x="15" y="54" width="30" height="26" rx="5" fill="#b69b54"/><circle cx="65" cy="93" r="17" fill="#111"/><circle cx="155" cy="93" r="17" fill="#111"/><circle cx="65" cy="93" r="7" fill="#9b9b8b"/><circle cx="155" cy="93" r="7" fill="#9b9b8b"/></g></svg></div><b>УАЗ 469</b><small>Тяжёлый, тяговитый, уверенно ползёт по грязи.</small></button>
+  <button class="car" data-car="niva"><div class="art"><svg viewBox="0 0 260 130" width="90%" aria-label="Нива"><g transform="translate(30 20)"><path d="M22 58 L40 28 Q45 20 61 20 H145 Q157 20 165 36 L185 58 L185 91 H17 V65Z" fill="#718d68" stroke="#202b22" stroke-width="7"/><path d="M60 27 H101 V54 H42Z M109 27 H145 L162 54 H109Z" fill="#8fa9a5"/><rect x="17" y="58" width="168" height="28" rx="7" fill="#718d68"/><circle cx="57" cy="89" r="17" fill="#111"/><circle cx="151" cy="89" r="17" fill="#111"/><circle cx="57" cy="89" r="7" fill="#aaa"/><circle cx="151" cy="89" r="7" fill="#aaa"/></g></svg></div><b>НИВА 4×4</b><small>Лёгкая и манёвренная, быстрее на ровных участках.</small></button>
+ </div>
+ <div class="actions"><button id="reset">СБРОС</button><button class="go" id="start">НАЧАТЬ ЗАЕЗД</button></div>
+ <div class="note">Для загрузки 3D-движка нужен интернет. На компьютере открой HTML в Chrome или Edge. Грязь и вода создаются прямо во время заезда.</div>
+</div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+let renderer,scene,camera,clock,car,vehicle,terrain,started=false,selected='uaz',distance=0,damage=0,speed=0,shake=0,steerVisual=0;
+const keys={};const obstacles=[];const particles=[];const mudParticles=[];const trackMarks=[];let fxTimer=0;
+const specs={uaz:{max:19,acc:11,turn:1.65,color:0xb69b54,scale:1.12},niva:{max:24,acc:14,turn:2.05,color:0x718d68,scale:.94}};
+const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+// Процедурные PBR-подобные карты: генерируются локально, без внешних картинок.
+function proceduralTexture(base, fleck, count=52000, size=1024){
+ const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,size,size);
+ for(let i=0;i<count;i++){g.globalAlpha=.08+Math.random()*.28;g.fillStyle=fleck;const r=Math.random()*2.2+.25;g.beginPath();g.arc(Math.random()*size,Math.random()*size,r,0,Math.PI*2);g.fill()}
+ g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;
+}
+const paintMaps={uaz:proceduralTexture('#b49a59','#e4d49a',9000),niva:proceduralTexture('#637f5d','#a6b98a',9000)};
+const rubberMap=proceduralTexture('#171a18','#555a53',12000);
+const mats={grass:mat(0x52634a),grass2:mat(0x354a36),dirt:mat(0x65523b),mud:mat(0x332f27),rock:mat(0x77796e),trunk:mat(0x493a2c),leaf:mat(0x263d2e),leaf2:mat(0x3b573b),water:new THREE.MeshStandardMaterial({color:0x496d70,roughness:.12,metalness:.22}),tire:new THREE.MeshStandardMaterial({color:0x252824,roughness:.96,map:rubberMap}),glass:new THREE.MeshStandardMaterial({color:0x789792,roughness:.24,metalness:.15}),chrome:mat(0x9b9e91,.35)};
+function box(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);parent.add(m);return m}
+function cylinder(parent,x,y,z,r,depth,material,rotZ=0){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,depth,16),material);m.rotation.z=rotZ;m.position.set(x,y,z);parent.add(m);return m}
+function init(){
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.body.prepend(renderer.domElement);
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x9aaba2);scene.fog=new THREE.FogExp2(0x87978a,.012);
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);camera.position.set(0,7,12);
+ clock=new THREE.Clock();
+ scene.add(new THREE.HemisphereLight(0xdce8e0,0x4b4937,2.1));
+ const sun=new THREE.DirectionalLight(0xffe3b4,3.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
+ buildWorld();buildVehicle(selected);resetGame();window.addEventListener('resize',resize);animate();
+}
+function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+
+function wetAt(x,z){return Math.sin(z*.075+1.7)*Math.cos(x*.16)>.82;}
+function spawnMud(x,y,z,wet=false){
+ const material=new THREE.MeshStandardMaterial({color:wet?0x756f60:0x34291e,roughness:.42,transparent:true,opacity:.9});
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(wet?.075:.055,7,6),material);mesh.position.set(x,y,z);scene.add(mesh);
+ mudParticles.push({mesh,vx:(Math.random()-.5)*1.8,vy:1+Math.random()*2.2,vz:(Math.random()-.5)*1.8,life:.55+Math.random()*.45,max:.9});
+}
+function addTrack(x,z,yaw){
+ const mark=new THREE.Mesh(new THREE.BoxGeometry(.22,.012,.82),new THREE.MeshBasicMaterial({color:0x211e18,transparent:true,opacity:.38,depthWrite:false}));
+ mark.position.set(x,.115,z);mark.rotation.y=yaw;scene.add(mark);trackMarks.push({mesh:mark,life:18});
+ if(trackMarks.length>520){const old=trackMarks.shift();scene.remove(old.mesh);old.mesh.geometry.dispose();old.mesh.material.dispose();}
+}
+function updateEffects(dt){
+ for(let i=mudParticles.length-1;i>=0;i--){const p=mudParticles[i];p.life-=dt;p.vy-=5.5*dt;p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=p.vz*dt;p.mesh.material.opacity=Math.max(0,p.life/p.max);if(p.life<=0||p.mesh.position.y<.12){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();mudParticles.splice(i,1);}}
+ for(let i=trackMarks.length-1;i>=0;i--){const t=trackMarks[i];t.life-=dt;if(t.life<5)t.mesh.material.opacity=.38*(t.life/5);if(t.life<=0){scene.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.dispose();trackMarks.splice(i,1);}}
+}
+
+function buildWorld(){
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,500,64,128),mats.grass);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.22,-170);ground.receiveShadow=true;scene.add(ground);
+ // Raised, winding dirt track built from connected broad segments.
+ const pts=[];for(let i=0;i<=100;i++){let z=30-i*4.3;let x=Math.sin(i*.105)*8+Math.sin(i*.037)*5;pts.push(new THREE.Vector3(x,.015,z))}
+ for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);const road=new THREE.Mesh(new THREE.BoxGeometry(12,.16,len+1),mats.dirt);road.position.set((a.x+b.x)/2,.0,(a.z+b.z)/2);road.rotation.y=Math.atan2(dx,dz);road.receiveShadow=true;scene.add(road);
+  for(let side of [-1,1]){const rut=new THREE.Mesh(new THREE.BoxGeometry(.55,.045,len),mats.mud);rut.position.set((a.x+b.x)/2+side*2.35,.105,(a.z+b.z)/2);rut.rotation.y=road.rotation.y;scene.add(rut)}
+ }
+ // Puddles and ruts
+ for(let i=0;i<24;i++){let z=-i*17-8,x=Math.sin(i*.73)*10;let p=new THREE.Mesh(new THREE.CircleGeometry(1.4+Math.random()*2.2,18),mats.water);p.rotation.x=-Math.PI/2;p.scale.set(1.4,.65,1);p.position.set(x,.105,z);scene.add(p)}
+ // Forest scatter, avoid middle lane.
+ for(let i=0;i<280;i++){let z=25-Math.random()*430;let side=Math.random()<.5?-1:1;let x=side*(11+Math.random()*45);tree(x,z,.75+Math.random()*1.35)}
+ // rocks near road edges and some hazards.
+ for(let i=0;i<46;i++){let z=-12-i*8.8-Math.random()*4;let x=Math.sin(i*.77)*9+(Math.random()-.5)*13;let r=.45+Math.random()*.8;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,2),mats.rock);rock.position.set(x,r*.55,z);rock.scale.set(1.25,.8,.9);rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);obstacles.push({mesh:rock,r:r+.8,baseR:r,hit:false,vx:0,vz:0,spinX:0,spinZ:0})}
+ // Mountain silhouettes
+ for(let i=0;i<22;i++){let m=new THREE.Mesh(new THREE.ConeGeometry(12+Math.random()*15,25+Math.random()*35,5),mat(i%2?0x657669:0x778577));m.position.set((i%2?1:-1)*(65+Math.random()*45),12,-100-i*17);scene.add(m)}
+}
+function tree(x,z,s){const group=new THREE.Group();group.position.set(x,0,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.38*s,3.3*s,7),mats.trunk);trunk.position.y=1.65*s;trunk.castShadow=true;group.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry((2.0-j*.28)*s,4.2*s,7),j===1?mats.leaf2:mats.leaf);crown.position.y=(3.3+j*1.25)*s;crown.castShadow=true;group.add(crown)}scene.add(group)}
+function buildVehicle(kind){
+ if(vehicle)scene.remove(vehicle);selected=kind;const s=specs[kind];vehicle=new THREE.Group();vehicle.scale.setScalar(s.scale);scene.add(vehicle);
+ const body=new THREE.Group();vehicle.add(body);vehicle.userData.body=body;
+ const bodymat=new THREE.MeshStandardMaterial({color:s.color,roughness:.34,metalness:.18,map:paintMaps[kind]}),dark=mat(0x202722,.8);
+ // chassis and body
+ box(body,0,.9,0,2.05,.48,4.05,dark);
+ box(body,0,1.42,0,2.22,.82,3.75,bodymat);
+ // Разные силуэты: угловатый высокий УАЗ и компактная Нива с выраженными арками.
+ if(kind==='uaz'){box(body,0,2.12,-.48,2.0,.94,2.0,bodymat);box(body,0,1.02,2.12,2.42,.24,.30,dark);for(const x of [-1,1]){const flare=new THREE.Mesh(new THREE.TorusGeometry(.59,.075,10,32,Math.PI),dark);flare.rotation.z=Math.PI;flare.position.set(x*1.11,.83,1.30);body.add(flare)}}
+ else {box(body,0,2.0,-.45,1.88,.70,1.88,bodymat);box(body,0,1.02,1.85,2.28,.18,.24,dark);for(const x of [-1,1])for(const z of [-1.28,1.3]){const flare=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,10,32,Math.PI),dark);flare.rotation.z=Math.PI;flare.position.set(x*1.10,.82,z);body.add(flare)}}
+ box(body,0,2.03,-.45,1.9,.82,2.05,bodymat);
+ box(body,0,2.04,-.45,1.76,.65,1.94,mats.glass);
+ box(body,0,2.03,.58,1.82,.67,.12,dark);
+ // bonnet detail, bumpers, lights
+ box(body,0,1.95,1.42,1.95,.12,1.0,bodymat);
+ box(body,0,1.15,2.04,2.3,.2,.22,mats.chrome);
+ // Детали кузова и передней части УАЗа.
+ box(body,0,1.52,1.91,.82,.43,.055,dark);
+ for(let i=0;i<7;i++)box(body,-.30+i*.10,1.52,1.945,.026,.34,.018,mats.chrome);
+ for(let x of [-.94,.94]){
+  box(body,x,1.46,.10,.035,.50,2.75,dark);
+  box(body,x*1.08,1.91,.48,.20,.07,.22,mats.chrome);
+  const mirror=new THREE.Group();mirror.position.set(x*1.04,2.03,1.12);body.add(mirror);
+  box(mirror,0,0,0,.18,.12,.22,dark);box(mirror,0,.01,.015,.145,.085,.025,mats.glass);
+  box(body,x*.97,1.45,-.55,.07,.055,.22,mats.chrome);
+ }
+ for(let x of [-.78,.78]){const tail=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.08),mat(0x9d3327,.35));tail.position.set(x,1.48,-1.91);body.add(tail)}
+
+ for(let x of [-.78,.78]){const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.08,16),mat(0xffe9b0,.3));lamp.rotation.x=Math.PI/2;lamp.position.set(x,1.55,1.93);body.add(lamp)}
+ // spare wheel on rear
+ const spare=new THREE.Mesh(new THREE.TorusGeometry(.48,.18,10,20),mats.tire);spare.position.set(0,1.48,-2.0);body.add(spare);
+ // wheels with treads, front pivot
+ vehicle.userData.wheels=[];
+ for(let z of [-1.28,1.3])for(let x of [-1.12,1.12]){
+  const pivot=new THREE.Group();pivot.position.set(x,.82,z);vehicle.add(pivot);
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.43,96,4),mats.tire);wheel.rotation.z=Math.PI/2;wheel.castShadow=true;pivot.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.245,.245,.455,48),mats.chrome);hub.rotation.z=Math.PI/2;pivot.add(hub);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.30,.032,12,40),mats.chrome);rim.rotation.y=Math.PI/2;pivot.add(rim);
+  for(let k=0;k<40;k++){const tread=new THREE.Mesh(new THREE.BoxGeometry(.425,.105,.145),dark);tread.position.set(0,Math.sin(k*Math.PI/20)*.505,Math.cos(k*Math.PI/20)*.505);tread.rotation.x=k*Math.PI/20;pivot.add(tread)}
+  const shock=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.55,10),mats.chrome);shock.position.set(0,.35,0);vehicle.add(shock);
+  vehicle.userData.wheels.push({pivot,wheel,shock,front:z>0,x,z,travel:0,velocity:0,compression:0});
+ }
+ vehicle.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+}
+function resetGame(){distance=0;damage=0;speed=0;steerVisual=0;car={x:0,z:8,yaw:0,vy:0};vehicle.position.set(0,0,8);vehicle.rotation.set(0,0,0);vehicle.userData.body.position.set(0,0,0);vehicle.userData.wheels.forEach(w=>{w.pivot.position.y=.82;w.travel=0;w.velocity=0});obstacles.forEach(o=>{o.hit=false;o.vx=o.vz=o.spinX=o.spinZ=0;o.mesh.position.y=o.baseR*.55});$('spd').textContent='0 км/ч';$('km').textContent='0 м';$('dmg').textContent='0%'}
+function choose(kind){selected=kind;document.querySelectorAll('.car').forEach(b=>b.classList.toggle('sel',b.dataset.car===kind))}
+document.querySelectorAll('[data-car]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.car)));
+$('start').onclick=()=>{buildVehicle(selected);resetGame();started=true;$('garage').classList.add('hide')};
+$('reset').onclick=resetGame;
+$('garageBtn').onclick=()=>{started=false;$('garage').classList.remove('hide')};
+addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;const on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,off))});
+function groundHeight(x,z){
+ // Сглаженные кочки, ямы и колеи: каждое колесо получает свою высоту контакта.
+ const bumps=Math.sin(z*.43+x*.31)*.12+Math.sin(z*.19-x*.27)*.17+Math.sin(z*.91+x*.72)*.045;
+ const rut=Math.abs(x)>1.8&&Math.abs(x)<3.0?-.10:0;
+ const mudPatch=(Math.sin(z*.075+1.7)*Math.cos(x*.16)>.82)?-.16:0;
+ return bumps+rut+mudPatch;
+}
+function update(dt){
+ if(!started)return;
+ const s=specs[selected],gas=keys.KeyW||keys.ArrowUp,brake=keys.KeyS||keys.ArrowDown,steer=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ if(gas)speed+=s.acc*dt;if(brake)speed-=s.acc*1.8*dt;if(!gas&&!brake)speed*=Math.pow(.985,dt*60);if(keys.Space)speed*=Math.pow(.91,dt*60);
+ // Разные покрытия влияют на сцепление и сопротивление.
+ const offTrack=Math.abs(car.x-(Math.sin((-car.z)*.024)*8+Math.sin((-car.z)*.0086)*5))>6.2;
+ const wet=wetAt(car.x,car.z);
+ const traction=wet?.78:(offTrack?.70:1); speed*=Math.pow(traction,dt*2.2);
+ if(wet&&Math.abs(speed)>2)shake=Math.max(shake,.018);
+ speed=THREE.MathUtils.clamp(speed,-5,s.max);
+ const turnFactor=THREE.MathUtils.clamp(Math.abs(speed)/7,.15,1.15);car.yaw-=steer*s.turn*turnFactor*dt*(speed>=0?1:-1);
+ const forward=new THREE.Vector3(Math.sin(car.yaw),0,Math.cos(car.yaw));car.x+=forward.x*speed*dt;car.z+=forward.z*speed*dt;
+ const laneCenter=Math.sin((-car.z)*.024)*8+Math.sin((-car.z)*.0086)*5;
+ if(Math.abs(car.x-laneCenter)>8.2){speed*=Math.pow(.94,dt*60);damage=Math.min(100,damage+dt*1.7)}
+ for(const o of obstacles){
+  const dx=car.x-o.mesh.position.x,dz=car.z-o.mesh.position.z,dist=Math.hypot(dx,dz),limit=o.r+1.05;
+  if(!o.hit&&dist<limit){o.hit=true;const nx=dist>.001?dx/dist:0.7,nz=dist>.001?dz/dist:-.7;const impulse=Math.max(3,Math.abs(speed)*.72);o.vx=nx*impulse+(Math.random()-.5)*2;o.vz=nz*impulse+(speed>=0?-1:1)*impulse*.7;o.spinX=o.vz*1.4;o.spinZ=-o.vx*1.4;speed*=.66;damage=Math.min(100,damage+4);shake=.22}
+  if(o.hit){o.vx*=Math.pow(.985,dt*60);o.vz*=Math.pow(.985,dt*60);o.mesh.position.x+=o.vx*dt;o.mesh.position.z+=o.vz*dt;o.mesh.position.y=Math.max(o.baseR*.42,o.mesh.position.y-.8*dt);o.mesh.rotation.x+=o.spinX*dt;o.mesh.rotation.z+=o.spinZ*dt;if(Math.abs(o.vx)+Math.abs(o.vz)<.18){o.vx=o.vz=0}}
+ }
+ // Независимая подвеска четырёх колёс: пружина + демпфер.
+ let avg=0,frontHeight=0,rearHeight=0,leftHeight=0,rightHeight=0;
+ for(const w of vehicle.userData.wheels){
+  const wx=car.x+Math.cos(car.yaw)*w.x+Math.sin(car.yaw)*w.z;
+  const wz=car.z-Math.sin(car.yaw)*w.x+Math.cos(car.yaw)*w.z;
+  const target=THREE.MathUtils.clamp(groundHeight(wx,wz),-.25,.28);
+  const springK=48,damping=10;
+  const accel=(target-w.travel)*springK-w.velocity*damping;
+  w.velocity+=accel*dt;w.travel+=w.velocity*dt;w.travel=THREE.MathUtils.clamp(w.travel,-.30,.30);
+  w.pivot.position.y=.82+w.travel;
+  w.pivot.rotation.z=w.front?0:0;
+  // Поворачиваем передние колёса вместе с рулём, а сами шины вращаем от скорости.
+  if(w.front)w.pivot.rotation.y=-steer*.42;
+  w.wheel.rotation.x-=speed*dt*2.35;
+  w.shock.position.y=.48+w.travel*.45;w.shock.scale.y=1-Math.abs(w.travel)*.45;
+  avg+=w.travel;if(w.front)frontHeight+=w.travel;else rearHeight+=w.travel;if(w.x<0)leftHeight+=w.travel;else rightHeight+=w.travel;
+ }
+ avg/=4;frontHeight/=2;rearHeight/=2;leftHeight/=2;rightHeight/=2;
+ const body=vehicle.userData.body;
+ vehicle.position.set(car.x,avg*.55,car.z);vehicle.rotation.y=car.yaw;
+ // Колеи остаются на грунте, а колёса выбрасывают грязь и воду.
+ fxTimer-=dt;
+ if(Math.abs(speed)>1.2&&fxTimer<=0){
+  fxTimer=.075;
+  for(const w of vehicle.userData.wheels){
+   const wx=car.x+Math.cos(car.yaw)*w.x+Math.sin(car.yaw)*w.z;
+   const wz=car.z-Math.sin(car.yaw)*w.x+Math.cos(car.yaw)*w.z;
+   const wet=wetAt(wx,wz);
+   if(!wet&&offTrack)addTrack(wx,wz,car.yaw);
+   if(wet||offTrack)for(let n=0;n<(wet?4:2);n++)spawnMud(wx+(Math.random()-.5)*.35,.28+w.travel,wz+(Math.random()-.5)*.35,wet);
+  }
+ }
+ updateEffects(dt);
+ const pitch=THREE.MathUtils.clamp((rearHeight-frontHeight)*.55,-.16,.16);
+ const roll=THREE.MathUtils.clamp((leftHeight-rightHeight)*.48-steer*THREE.MathUtils.clamp(Math.abs(speed)/s.max,0,1)*.075,-.18,.18);
+ body.rotation.x=THREE.MathUtils.lerp(body.rotation.x,pitch,Math.min(1,dt*7));
+ body.rotation.z=THREE.MathUtils.lerp(body.rotation.z,roll,Math.min(1,dt*7));
+ body.position.y=THREE.MathUtils.lerp(body.position.y,avg*.25,Math.min(1,dt*8));
+ distance+=Math.abs(speed)*dt;
+ // Камера с инерцией, небольшим наклоном и ударной вибрацией.
+ const camOffset=new THREE.Vector3(0,5.4,-10.8).applyAxisAngle(new THREE.Vector3(0,1,0),car.yaw);
+ const target=new THREE.Vector3(car.x,1.4+avg*.5,car.z);
+ const desired=target.clone().add(camOffset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.clone().add(new THREE.Vector3(0,1.1,5)));
+ if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt)}
+ $('spd').textContent=Math.round(Math.abs(speed)*3.6)+' км/ч';$('km').textContent=Math.floor(distance)+' м';$('dmg').textContent=Math.floor(damage)+'%';
+ if(car.z < -260){const shift=360;car.z+=shift;vehicle.position.z=car.z;for(const o of obstacles)o.mesh.position.z+=shift;distance+=shift}
+}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}
+init();
+</script>
+</body>
+</html>
